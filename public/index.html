@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todo List</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-secondary: #64748b;
+      --border: #e2e8f0;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --warning: #f59e0b;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+      --priority-high: #ef4444;
+      --priority-medium: #f59e0b;
+      --priority-low: #22c55e;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+
+    .header p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .input-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .input-group input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+      padding: 0.875rem 1rem;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    .input-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+
+    .input-group input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 0.5rem;
+      width: 100%;
+      flex-wrap: wrap;
+    }
+
+    .input-row select, .input-row input[type="date"] {
+      padding: 0.625rem 0.75rem;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-family: inherit;
+      background: white;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .input-row select:focus, .input-row input[type="date"]:focus {
+      border-color: var(--primary);
+      outline: none;
+    }
+
+    .btn-add {
+      padding: 0.875rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-add:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-add:active {
+      transform: scale(0.98);
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.25rem;
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stats span {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .btn-clear {
+      padding: 0.5rem 1rem;
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-clear:hover {
+      background: var(--danger);
+      color: white;
+      border-color: var(--danger);
+    }
+
+    .todo-list {
+      list-style: none;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+
+    .todo-item:hover {
+      background: #f8fafc;
+    }
+
+    .todo-item.completed .todo-text {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    .checkbox {
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .checkbox:hover {
+      border-color: var(--primary);
+    }
+
+    .checkbox.checked {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .checkbox.checked::after {
+      content: '✓';
+      color: white;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .todo-text {
+      flex: 1;
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+
+    .todo-meta {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 0.25rem;
+    }
+
+    .priority-badge {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .priority-high {
+      background: #fee2e2;
+      color: var(--priority-high);
+    }
+
+    .priority-medium {
+      background: #fef3c7;
+      color: var(--priority-medium);
+    }
+
+    .priority-low {
+      background: #dcfce7;
+      color: var(--priority-low);
+    }
+
+    .category-tag {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      background: #e0e7ff;
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .due-date {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .due-date.overdue {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .due-date.soon {
+      color: var(--warning);
+    }
+
+    .todo-actions {
+      display: flex;
+      gap: 0.5rem;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .todo-item:hover .todo-actions {
+      opacity: 1;
+    }
+
+    .btn-edit, .btn-delete {
+      padding: 0.4rem 0.6rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.2s;
+    }
+
+    .btn-edit {
+      background: #e0e7ff;
+      color: var(--primary);
+    }
+
+    .btn-edit:hover {
+      background: #c7d2fe;
+    }
+
+    .btn-delete {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .btn-delete:hover {
+      background: var(--danger);
+      color: white;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1.25rem;
+      color: var(--text-secondary);
+    }
+
+    .empty-state svg {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    .edit-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .edit-modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 400px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-content h3 {
+      margin-bottom: 1rem;
+      font-size: 1.25rem;
+    }
+
+    .modal-content input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      outline: none;
+    }
+
+    .modal-content input:focus {
+      border-color: var(--primary);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: flex-end;
+    }
+
+    .btn-cancel, .btn-save {
+      padding: 0.625rem 1.25rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-cancel {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .btn-cancel:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-save {
+      background: var(--primary);
+      border: none;
+      color: white;
+    }
+
+    .btn-save:hover {
+      background: var(--primary-hover);
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .todo-item {
+      animation: slideIn 0.3s ease;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 1rem;
+      }
+
+      .header h1 {
+        font-size: 1.5rem;
+      }
+
+      .input-group {
+        flex-direction: column;
+      }
+
+      .btn-add {
+        width: 100%;
+      }
+
+      .todo-actions {
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📝 Todo List</h1>
+      <p>Stay organized, get things done</p>
+    </div>
+
+    <div class="card">
+      <div class="input-group">
+        <input type="text" id="todoInput" placeholder="What needs to be done?">
+        <div class="input-row">
+          <select id="prioritySelect">
+            <option value="medium">Medium Priority</option>
+            <option value="high">High Priority</option>
+            <option value="low">Low Priority</option>
+          </select>
+          <select id="categorySelect">
+            <option value="personal">Personal</option>
+            <option value="work">Work</option>
+            <option value="shopping">Shopping</option>
+            <option value="health">Health</option>
+            <option value="other">Other</option>
+          </select>
+          <input type="date" id="dueDateInput">
+        </div>
+        <button class="btn-add" id="addBtn">Add</button>
+      </div>
+
+      <div class="stats">
+        <span id="statsText">0 tasks remaining</span>
+        <button class="btn-clear" id="clearBtn">Clear Completed</button>
+      </div>
+
+      <ul class="todo-list" id="todoList">
+        <!-- Todos will be rendered here -->
+      </ul>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="edit-modal" id="editModal">
+    <div class="modal-content">
+      <h3>Edit Todo</h3>
+      <input type="text" id="editInput" placeholder="Update your task">
+      <div class="input-row" style="margin-bottom: 1rem;">
+        <select id="editPriority" style="flex: 1;">
+          <option value="medium">Medium Priority</option>
+          <option value="high">High Priority</option>
+          <option value="low">Low Priority</option>
+        </select>
+        <select id="editCategory" style="flex: 1;">
+          <option value="personal">Personal</option>
+          <option value="work">Work</option>
+          <option value="shopping">Shopping</option>
+          <option value="health">Health</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <input type="date" id="editDueDate" style="width: 100%; margin-bottom: 1rem; padding: 0.75rem 1rem; border: 2px solid var(--border); border-radius: 10px;">
+      <div class="modal-actions">
+        <button class="btn-cancel" id="cancelEdit">Cancel</button>
+        <button class="btn-save" id="saveEdit">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = '/api/todos';
+    let todos = [];
+    let editingId = null;
+
+    // DOM Elements
+    const todoInput = document.getElementById('todoInput');
+    const addBtn = document.getElementById('addBtn');
+    const todoList = document.getElementById('todoList');
+    const statsText = document.getElementById('statsText');
+    const clearBtn = document.getElementById('clearBtn');
+    const editModal = document.getElementById('editModal');
+    const editInput = document.getElementById('editInput');
+    const editPriority = document.getElementById('editPriority');
+    const editCategory = document.getElementById('editCategory');
+    const editDueDate = document.getElementById('editDueDate');
+    const cancelEdit = document.getElementById('cancelEdit');
+    const saveEdit = document.getElementById('saveEdit');
+
+    // Fetch all todos
+    async function fetchTodos() {
+      try {
+        const res = await fetch(API_URL);
+        todos = await res.json();
+        renderTodos();
+      } catch (err) {
+        console.error('Failed to fetch todos:', err);
+      }
+    }
+
+    // Render todos
+    function renderTodos() {
+      if (todos.length === 0) {
+        todoList.innerHTML = `
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <p>No tasks yet. Add one above!</p>
+          </div>
+        `;
+      } else {
+        todoList.innerHTML = todos.map(todo => `
+          <li class="todo-item ${todo.completed ? 'completed' : ''}" data-id="${todo.id}">
+            <div class="checkbox ${todo.completed ? 'checked' : ''}" onclick="toggleTodo(${todo.id})"></div>
+            <div style="flex: 1;">
+              <span class="todo-text">${escapeHtml(todo.title)}</span>
+              <div class="todo-meta">
+                <span class="priority-badge priority-${todo.priority || 'medium'}">${todo.priority || 'medium'}</span>
+                <span class="category-tag">${todo.category || 'personal'}</span>
+                ${todo.dueDate ? `<span class="due-date ${getDueDateClass(todo.dueDate)}">📅 ${formatDate(todo.dueDate)}</span>` : ''}
+              </div>
+            </div>
+            <div class="todo-actions">
+              <button class="btn-edit" onclick="openEditModal(${todo.id})">Edit</button>
+              <button class="btn-delete" onclick="deleteTodo(${todo.id})">Delete</button>
+            </div>
+          </li>
+        `).join('');
+      }
+      updateStats();
+    }
+
+    // Format date for display
+    function formatDate(dateStr) {
+      if (!dateStr) return '';
+      const date = new Date(dateStr);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const dueDate = new Date(date);
+      dueDate.setHours(0, 0, 0, 0);
+      
+      if (dueDate.getTime() === today.getTime()) return 'Today';
+      if (dueDate.getTime() === tomorrow.getTime()) return 'Tomorrow';
+      return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    // Get due date CSS class
+    function getDueDateClass(dateStr) {
+      if (!dateStr) return '';
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const dueDate = new Date(dateStr);
+      dueDate.setHours(0, 0, 0, 0);
+      
+      if (dueDate < today) return 'overdue';
+      const threeDays = new Date(today);
+      threeDays.setDate(threeDays.getDate() + 3);
+      if (dueDate <= threeDays) return 'soon';
+      return '';
+    }
+
+    // Escape HTML to prevent XSS
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Update stats
+    function updateStats() {
+      const remaining = todos.filter(t => !t.completed).length;
+      statsText.textContent = `${remaining} task${remaining !== 1 ? 's' : ''} remaining`;
+    }
+
+    // Add todo
+    async function addTodo() {
+      const title = todoInput.value.trim();
+      if (!title) return;
+
+      const priority = document.getElementById('prioritySelect').value;
+      const category = document.getElementById('categorySelect').value;
+      const dueDate = document.getElementById('dueDateInput').value;
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, priority, category, dueDate })
+        });
+        const newTodo = await res.json();
+        todos.push(newTodo);
+        todoInput.value = '';
+        document.getElementById('dueDateInput').value = '';
+        renderTodos();
+      } catch (err) {
+        console.error('Failed to add todo:', err);
+      }
+    }
+
+    // Toggle todo completion
+    async function toggleTodo(id) {
+      try {
+        const res = await fetch(`${API_URL}/${id}/toggle`, { method: 'PATCH' });
+        const updated = await res.json();
+        const index = todos.findIndex(t => t.id === id);
+        if (index !== -1) {
+          todos[index] = updated;
+          renderTodos();
+        }
+      } catch (err) {
+        console.error('Failed to toggle todo:', err);
+      }
+    }
+
+    // Delete todo
+    async function deleteTodo(id) {
+      try {
+        await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+        todos = todos.filter(t => t.id !== id);
+        renderTodos();
+      } catch (err) {
+        console.error('Failed to delete todo:', err);
+      }
+    }
+
+    // Open edit modal
+    function openEditModal(id) {
+      const todo = todos.find(t => t.id === id);
+      if (!todo) return;
+      editingId = id;
+      editInput.value = todo.title;
+      editPriority.value = todo.priority || 'medium';
+      editCategory.value = todo.category || 'personal';
+      editDueDate.value = todo.dueDate || '';
+      editModal.classList.add('active');
+      editInput.focus();
+    }
+
+    // Close edit modal
+    function closeEditModal() {
+      editModal.classList.remove('active');
+      editingId = null;
+    }
+
+    // Save edited todo
+    async function saveEditTodo() {
+      const title = editInput.value.trim();
+      if (!title || !editingId) return;
+
+      const priority = editPriority.value;
+      const category = editCategory.value;
+      const dueDate = editDueDate.value;
+
+      try {
+        const res = await fetch(`${API_URL}/${editingId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, priority, category, dueDate })
+        });
+        const updated = await res.json();
+        const index = todos.findIndex(t => t.id === editingId);
+        if (index !== -1) {
+          todos[index] = updated;
+          renderTodos();
+        }
+        closeEditModal();
+      } catch (err) {
+        console.error('Failed to update todo:', err);
+      }
+    }
+
+    // Clear completed todos
+    async function clearCompleted() {
+      try {
+        await fetch(`${API_URL}/clear/completed`, { method: 'DELETE' });
+        todos = todos.filter(t => !t.completed);
+        renderTodos();
+      } catch (err) {
+        console.error('Failed to clear completed:', err);
+      }
+    }
+
+    // Event Listeners
+    addBtn.addEventListener('click', addTodo);
+    todoInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') addTodo();
+    });
+    clearBtn.addEventListener('click', clearCompleted);
+    cancelEdit.addEventListener('click', closeEditModal);
+    saveEdit.addEventListener('click', saveEditTodo);
+    editInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') saveEditTodo();
+    });
+    editModal.addEventListener('click', (e) => {
+      if (e.target === editModal) closeEditModal();
+    });
+
+    // Initial fetch
+    fetchTodos();
+  </script>
+</body>
+</html>
